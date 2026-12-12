@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+---
+
+<BaseLayout title="OIerYang's Blog" description="OIerYang 的个人博客，记录算法学习、题解与思考。">
+  <div class="container">
+    <section class="home-banner">
+      <h1 class="home-banner-title">OIerYang's Blog</h1>
+      <p class="home-banner-subtitle">卷尽愁云，素娥临夜新梳洗。</p>
+      <p class="home-banner-note">——《点绛唇·试灯夜初晴》 · 吴文英</p>
+    </section>
+
+    <div class="home-layout">
+      <main class="home-main">
+        <div class="section-head">
+          <h2>随笔</h2>
+          <a class="section-head-link" href={`${base}blog/`}>全部文章 →</a>
+        </div>
+
+        {posts.length > 0 ? (
+          <div class="post-list">
+            {posts.map((post) => (
+              <PostCard
+                title={post.data.title}
+                description={post.data.description}
+                date={post.data.date}
+                slug={post.id}
+                tags={post.data.tags}
+                pinned={post.data.pinned}
+              />
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state" style="margin-top: 20px;">
+            <p>还没有文章。</p>
+          </div>
+        )}
+      </main>
+
+      <aside class="home-sidebar" aria-label="侧边栏">
+        <div class="sidebar-card">
+          <div class="profile-card">
+            <div class="profile-top">
+              <img class="profile-avatar" src={`${base}avatar.svg`} alt="OIerYang 的头像" width="64" height="64" />
+              <div>
+                <p class="profile-name">OIerYang</p>
+                <p class="profile-handle">@OIerYang</p>
+              </div>
+            </div>
+            <p class="profile-bio">信息学竞赛生（OIer），记录算法、题解与学习笔记。</p>
+            <div class="profile-links">
+              <a href="https://github.com/OIerYang" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href={`${base}about/`}>关于我</a>
+            </div>
+          </div>
+        </div>
+
+        {tags.length > 0 && (
+          <div class="sidebar-card">
+            <h2 class="sidebar-title">标签</h2>
+            <ul class="sidebar-tag-list">
+              {tags.map(([tag, count]) => (
+                <li>
+                  <span class="sidebar-tag">#{tag}<span class="count">({count})</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="sidebar-card">
+          <h2 class="sidebar-title">链接</h2>
+          <ul class="sidebar-list">
+            <li><a href="https://github.com/OIerYang" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.luogu.com.cn/" target="_blank" rel="noopener noreferrer">洛谷</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

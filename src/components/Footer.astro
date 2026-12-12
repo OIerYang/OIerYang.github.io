@@ -1,0 +1,22 @@
+---
+const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-brand">OIerYang's Blog</div>
+      <p class="footer-note">用文字记录算法与成长。</p>
+    </div>
+    <div class="footer-links">
+      <a href={`${base}blog/`}>文章</a>
+      <a href={`${base}about/`}>关于</a>
+      <a href="https://github.com/OIerYang" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+  <div class="footer-inner" style="margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border-light);">
+    <p class="footer-note" style="margin:0;">© {year} OIerYang. Built with Astro.</p>
+    <p class="footer-note" style="margin:0;">代码字体：Maple Mono</p>
+  </div>
+</footer>

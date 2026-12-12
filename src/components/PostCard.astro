@@ -1,0 +1,44 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  slug: string;
+  tags?: string[];
+  pinned?: boolean;
+}
+
+const { title, description, date, slug, tags = [], pinned = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const href = `${base}blog/${slug}/`;
+
+const formatted = date.toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+---
+
+<article class="post-entry">
+  <h3 class="post-entry-title">
+    <a href={href}>{title}</a>
+  </h3>
+  {description && <p class="post-entry-desc">{description}</p>}
+  <div class="post-entry-meta">
+    <time datetime={date.toISOString()}>{formatted}</time>
+    {pinned && (
+      <>
+        <span class="meta-sep">/</span>
+        <span>置顶</span>
+      </>
+    )}
+    {tags.length > 0 && (
+      <>
+        <span class="meta-sep">/</span>
+        <span class="post-entry-tags">
+          {tags.map((tag) => <span class="post-entry-tag">{tag}</span>)}
+        </span>
+      </>
+    )}
+  </div>
+</article>
