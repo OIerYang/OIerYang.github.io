@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title="关于" description="关于 OIerYang 和这个博客。">
+  <div class="page-header">
+    <div class="container-narrow">
+      <h1 class="page-title">关于我</h1>
+      <p class="page-desc">一个热爱算法与编程的信息学竞赛生。</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container-narrow">
+      <div class="about-card prose">
+        <p>你好，我是 <strong>OIerYang</strong>，一名信息学竞赛生（OIer）。</p>
+        <p>
+          我喜欢算法、数据结构和解决问题的过程。这个博客用来记录我的学习笔记、题解思路、比赛总结，
+          也会写一些关于工具和生活的内容。
+        </p>
+
+        <h2>关于这个博客</h2>
+        <ul>
+          <li>使用 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建，部署在 GitHub Pages。</li>
+          <li>文章使用 Markdown 编写，支持数学公式（KaTeX）和代码高亮。</li>
+          <li>代码字体使用 <a href="https://github.com/subframe7536/maple-font" target="_blank" rel="noopener noreferrer">Maple Mono</a>。</li>
+          <li>支持深色 / 浅色模式切换。</li>
+        </ul>
+
+        <h2>我在做什么</h2>
+        <ul>
+          <li>学习信息学竞赛相关知识</li>
+          <li>刷题、写题解、总结模板</li>
+          <li>持续打磨这个博客</li>
+        </ul>
+
+        <h2>找到我</h2>
+        <p>
+          你可以在 <a href="https://github.com/OIerYang" target="_blank" rel="noopener noreferrer">GitHub</a> 上找到我。
+        </p>
+
+        <p style="margin-top: 2em;">
+          <a class="btn btn-secondary" href={`${base}blog/`}>去看看文章 →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
