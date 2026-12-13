@@ -48,6 +48,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </main>
       <Footer />
     </div>
+    <script is:inline>
+      (() => {
+        document.addEventListener('click', (e) => {
+          const el = document.createElement('span');
+          el.textContent = '++ RP';
+          const x = e.clientX;
+          const y = e.clientY;
+          el.style.cssText = 'position:fixed;z-index:99999;font-weight:700;pointer-events:none;font-size:14px;transition:transform 1.5s ease,opacity 1.5s ease;'
+            + 'left:' + x + 'px;top:' + (y - 20) + 'px;'
+            + 'color:rgb(' + (Math.random()*255|0) + ',' + (Math.random()*255|0) + ',' + (Math.random()*255|0) + ');';
+          document.body.appendChild(el);
+          requestAnimationFrame(() => {
+            el.style.transform = 'translateY(-160px)';
+            el.style.opacity = '0';
+          });
+          setTimeout(() => el.remove(), 1500);
+        });
+      })();
+    </script>
   </body>
 </html>
 
