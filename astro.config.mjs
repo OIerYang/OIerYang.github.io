@@ -8,13 +8,15 @@ import { visit } from 'unist-util-visit';
 /**
  * Remark plugin: turn :::directive blocks into styled HTML.
  *
- * Supported:
+ * Supported (Luogu-like):
  *   :::collapse[标题]          (collapsible, closed by default)
  *   :::collapse{open title="标题"}
- *   :::details[标题]           (alias)
- *   :::note[标题] / :::tip / :::warning / :::info / :::caution / :::success
+ *   :::details[标题] / :::fold[标题] (aliases)
+ *   :::info[标题] / :::success / :::warning / :::error / ...  (collapsible admonitions)
+ *   :::info[标题]{open}        (open by default)
  *
- * This mirrors the Luogu-style fenced directive syntax.
+ * Luogu admonition types (info/success/warning/error etc.) are rendered as
+ * collapsible colored blocks, matching Luogu's behavior.
  */
 function remarkLuoguDirectives() {
   return (tree) => {
@@ -38,7 +40,7 @@ function remarkLuoguDirectives() {
         if (first.data && first.data.directiveLabel) {
           // collect text from label paragraph
           label = first.children
-            .map((c) => (c.type === 'text' ? c.value : ''))
+            .map((c) => (c.type === 'text' ? c.value : (c.type === 'inlineMath' ? `$${c.value}$` : '')))
             .join('');
           // remove the label node from children
           node.children.shift();
@@ -46,7 +48,11 @@ function remarkLuoguDirectives() {
       }
 
       const isCollapsible = name === 'collapse' || name === 'details' || name === 'fold';
-      const admonitionTypes = ['note', 'tip', 'warning', 'info', 'caution', 'danger', 'success', 'important', 'question', 'example'];
+      // Luogu foldable colored blocks (collapsible by default, support {open}).
+      const luoguFoldableTypes = ['info', 'success', 'warning', 'error', 'danger'];
+      const isLuoguFoldable = luoguFoldableTypes.includes(name);
+      // Other admonition-style blocks (non-collapsible).
+      const admonitionTypes = ['note', 'tip', 'caution', 'important', 'question', 'example'];
       const isAdmonition = admonitionTypes.includes(name);
 
       if (isCollapsible) {
@@ -70,15 +76,39 @@ function remarkLuoguDirectives() {
         return;
       }
 
+      if (isLuoguFoldable) {
+        const defaultLabels = {
+          info: '信息',
+          success: '完成',
+          warning: '警告',
+          error: '错误',
+          danger: '危险',
+        };
+        const title = label || attrs.title || defaultLabels[name] || name;
+        const open = attrs.open === true || attrs.open === 'true' || attrs.open === '';
+        // Luogu-style: these are collapsible colored blocks.
+        data.hName = 'details';
+        data.hProperties = {
+          class: `collapse-block admonition admonition-${name}`,
+          ...(open ? { open: true } : {}),
+        };
+        node.children.unshift({
+          type: 'paragraph',
+          data: {
+            hName: 'summary',
+            hProperties: { class: 'collapse-summary admonition-title' },
+            directiveLabel: true,
+          },
+          children: [{ type: 'text', value: title }],
+        });
+        return;
+      }
+
       if (isAdmonition) {
         const defaultLabels = {
           note: '笔记',
           tip: '提示',
-          warning: '警告',
-          info: '信息',
           caution: '注意',
-          danger: '危险',
-          success: '完成',
           important: '重要',
           question: '问题',
           example: '示例',
