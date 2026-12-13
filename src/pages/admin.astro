@@ -1,0 +1,575 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title="写文章" description="在浏览器里创建并发布博客文章。">
+  <div class="page-header">
+    <div class="container-narrow">
+      <h1 class="page-title">写文章</h1>
+      <p class="page-desc">在这里编辑 Markdown，直接发布到 GitHub 仓库（会触发 GitHub Pages 自动部署）。</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container-narrow">
+      <div class="admin-card">
+        <details class="admin-settings" open>
+          <summary class="admin-settings-summary">仓库与发布设置</summary>
+          <div class="admin-settings-body">
+            <p class="admin-hint">
+              需要一个有仓库写入权限的 GitHub Token（仅保存在你浏览器本地 localStorage，不会发送到本站以外的地方；发布时只会调用 GitHub API）。
+            </p>
+            <div class="admin-grid">
+              <label class="admin-field">
+                <span>GitHub Token</span>
+                <input id="gh-token" class="admin-input" type="password" placeholder="ghp_..." autocomplete="off" />
+              </label>
+              <label class="admin-field">
+                <span>仓库（owner/repo）</span>
+                <input id="gh-repo" class="admin-input" type="text" placeholder="OIerYang/OIerYang.github.io" />
+              </label>
+              <label class="admin-field">
+                <span>分支</span>
+                <input id="gh-branch" class="admin-input" type="text" placeholder="main" />
+              </label>
+              <label class="admin-field">
+                <span>文章目录</span>
+                <input id="gh-dir" class="admin-input" type="text" placeholder="src/content/blog" />
+              </label>
+            </div>
+            <div class="admin-actions-row">
+              <button id="save-settings" class="btn" type="button">保存设置</button>
+              <span id="settings-status" class="admin-status"></span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="admin-card">
+        <h2 class="admin-card-title">文章信息</h2>
+        <div class="admin-grid">
+          <label class="admin-field admin-field-wide">
+            <span>标题</span>
+            <input id="post-title" class="admin-input" type="text" placeholder="例如：P1001 题解" />
+          </label>
+          <label class="admin-field">
+            <span>文件名 / slug</span>
+            <input id="post-slug" class="admin-input" type="text" placeholder="p1001-solution" />
+          </label>
+          <label class="admin-field">
+            <span>日期</span>
+            <input id="post-date" class="admin-input" type="date" />
+          </label>
+          <label class="admin-field admin-field-wide">
+            <span>简介（description）</span>
+            <input id="post-description" class="admin-input" type="text" placeholder="一句话介绍这篇文章" />
+          </label>
+          <label class="admin-field admin-field-wide">
+            <span>标签（逗号分隔）</span>
+            <input id="post-tags" class="admin-input" type="text" placeholder="算法, 图论, 题解" />
+          </label>
+        </div>
+        <div class="admin-checks">
+          <label class="admin-check"><input id="post-pinned" type="checkbox" /> <span>置顶</span></label>
+          <label class="admin-check"><input id="post-recommend" type="checkbox" /> <span>推荐</span></label>
+          <label class="admin-check"><input id="post-draft" type="checkbox" /> <span>草稿（draft）</span></label>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-editor-head">
+          <h2 class="admin-card-title" style="margin:0;">正文（Markdown）</h2>
+          <div class="admin-tabs">
+            <button id="tab-edit" class="admin-tab active" type="button">编辑</button>
+            <button id="tab-preview" class="admin-tab" type="button">预览</button>
+          </div>
+        </div>
+        <div id="editor-pane">
+          <textarea id="post-body" class="admin-textarea" placeholder={"在这里写 Markdown...\n\n## 标题\n\n正文内容\n\n:::collapse[点击展开]\n折叠内容\n:::\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() { return 0; }\n```"}></textarea>
+        </div>
+        <div id="preview-pane" class="admin-preview prose" style="display:none;"></div>
+        <p class="admin-hint" style="margin-top: 12px;">
+          提示：支持站点已有的 Markdown/KaTeX/折叠块语法。预览只是简单预览（不会完全等同于 Astro 构建结果）。
+        </p>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-actions-row">
+          <button id="publish-btn" class="btn btn-primary" type="button">发布到 GitHub</button>
+          <button id="download-btn" class="btn" type="button">下载 .md</button>
+          <button id="reset-btn" class="btn" type="button">清空表单</button>
+        </div>
+        <div id="publish-status" class="admin-status" style="margin-top: 12px;"></div>
+        <p class="admin-hint" style="margin-top: 10px;">
+          发布后 GitHub Actions 会自动构建部署（一般 1~2 分钟生效）。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { marked } from 'marked';
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = 'blog-admin-settings-v1';
+  const DRAFT_KEY = 'blog-admin-draft-v1';
+
+  function today() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function slugify(input) {
+    return input
+      .trim()
+      .toLowerCase()
+      .replace(/['"]/g, '')
+      .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .replace(/-+/g, '-')
+      .slice(0, 80) || 'new-post';
+  }
+
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function escapeYaml(str) {
+    return String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function parseTags(raw) {
+    return raw
+      .split(/[,，]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function setStatus(el, msg, kind) {
+    el.textContent = msg;
+    el.className = 'admin-status ' + (kind || '');
+  }
+
+  // ---------- elements ----------
+  const tokenEl = $('gh-token');
+  const repoEl = $('gh-repo');
+  const branchEl = $('gh-branch');
+  const dirEl = $('gh-dir');
+  const settingsStatus = $('settings-status');
+
+  const titleEl = $('post-title');
+  const slugEl = $('post-slug');
+  const dateEl = $('post-date');
+  const descEl = $('post-description');
+  const tagsEl = $('post-tags');
+  const pinnedEl = $('post-pinned');
+  const recommendEl = $('post-recommend');
+  const draftEl = $('post-draft');
+  const bodyEl = $('post-body');
+
+  const publishStatus = $('publish-status');
+
+  // ---------- defaults ----------
+  dateEl.value = today();
+  repoEl.value = 'OIerYang/OIerYang.github.io';
+  branchEl.value = 'main';
+  dirEl.value = 'src/content/blog';
+
+  // ---------- load settings ----------
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) {
+      if (saved.token) tokenEl.value = saved.token;
+      if (saved.repo) repoEl.value = saved.repo;
+      if (saved.branch) branchEl.value = saved.branch;
+      if (saved.dir) dirEl.value = saved.dir;
+    }
+  } catch {}
+
+  // ---------- load draft ----------
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (draft) {
+      if (draft.title) titleEl.value = draft.title;
+      if (draft.slug) slugEl.value = draft.slug;
+      if (draft.date) dateEl.value = draft.date;
+      if (draft.description) descEl.value = draft.description;
+      if (draft.tags) tagsEl.value = draft.tags;
+      if (typeof draft.pinned === 'boolean') pinnedEl.checked = draft.pinned;
+      if (typeof draft.recommend === 'boolean') recommendEl.checked = draft.recommend;
+      if (typeof draft.draft === 'boolean') draftEl.checked = draft.draft;
+      if (draft.body) bodyEl.value = draft.body;
+    }
+  } catch {}
+
+  function saveSettings() {
+    const data = {
+      token: tokenEl.value.trim(),
+      repo: repoEl.value.trim(),
+      branch: branchEl.value.trim(),
+      dir: dirEl.value.trim(),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    setStatus(settingsStatus, '设置已保存到本地浏览器。', 'ok');
+  }
+
+  function saveDraft() {
+    const data = {
+      title: titleEl.value,
+      slug: slugEl.value,
+      date: dateEl.value,
+      description: descEl.value,
+      tags: tagsEl.value,
+      pinned: pinnedEl.checked,
+      recommend: recommendEl.checked,
+      draft: draftEl.checked,
+      body: bodyEl.value,
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  }
+
+  $('save-settings').addEventListener('click', saveSettings);
+
+  // auto slug
+  let slugTouched = false;
+  slugEl.addEventListener('input', () => { slugTouched = true; saveDraft(); });
+  titleEl.addEventListener('input', () => {
+    if (!slugTouched || !slugEl.value.trim()) {
+      slugEl.value = slugify(titleEl.value);
+    }
+    saveDraft();
+  });
+
+  [dateEl, descEl, tagsEl, pinnedEl, recommendEl, draftEl, bodyEl].forEach((el) => {
+    el.addEventListener('input', saveDraft);
+    el.addEventListener('change', saveDraft);
+  });
+
+  // ---------- tabs / preview ----------
+  const tabEdit = $('tab-edit');
+  const tabPreview = $('tab-preview');
+  const editorPane = $('editor-pane');
+  const previewPane = $('preview-pane');
+
+  tabEdit.addEventListener('click', () => {
+    tabEdit.classList.add('active');
+    tabPreview.classList.remove('active');
+    editorPane.style.display = '';
+    previewPane.style.display = 'none';
+  });
+
+  tabPreview.addEventListener('click', () => {
+    tabPreview.classList.add('active');
+    tabEdit.classList.remove('active');
+    editorPane.style.display = 'none';
+    previewPane.style.display = '';
+    try {
+      previewPane.innerHTML = marked.parse(bodyEl.value || '（ nothing ）');
+    } catch (e) {
+      previewPane.textContent = '预览失败：' + e.message;
+    }
+  });
+
+  // ---------- build markdown ----------
+  function buildMarkdown() {
+    const title = titleEl.value.trim();
+    const slug = slugEl.value.trim() || slugify(title);
+    const date = dateEl.value || today();
+    const description = descEl.value.trim();
+    const tags = parseTags(tagsEl.value);
+    const pinned = pinnedEl.checked;
+    const recommend = recommendEl.checked;
+    const draft = draftEl.checked;
+    const body = bodyEl.value.replace(/\r\n/g, '\n').trim();
+
+    if (!title) throw new Error('请填写标题。');
+    if (!body) throw new Error('请填写正文。');
+
+    const fm = [
+      '---',
+      `title: "${escapeYaml(title)}"`,
+      `description: "${escapeYaml(description)}"`,
+      `date: ${date}`,
+      `tags: [${tags.map((t) => `"${escapeYaml(t)}"`).join(', ')}]`,
+      `pinned: ${pinned}`,
+      `recommend: ${recommend}`,
+      `draft: ${draft}`,
+      '---',
+      '',
+      body,
+      '',
+    ].join('\n');
+
+    return { slug, content: fm, title };
+  }
+
+  // ---------- download ----------
+  $('download-btn').addEventListener('click', () => {
+    try {
+      const { slug, content } = buildMarkdown();
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${slug}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus(publishStatus, `已下载 ${slug}.md。`, 'ok');
+    } catch (e) {
+      setStatus(publishStatus, e.message, 'err');
+    }
+  });
+
+  // ---------- reset ----------
+  $('reset-btn').addEventListener('click', () => {
+    if (!confirm('确认清空当前表单内容？')) return;
+    titleEl.value = '';
+    slugEl.value = '';
+    dateEl.value = today();
+    descEl.value = '';
+    tagsEl.value = '';
+    pinnedEl.checked = false;
+    recommendEl.checked = false;
+    draftEl.checked = false;
+    bodyEl.value = '';
+    slugTouched = false;
+    localStorage.removeItem(DRAFT_KEY);
+    setStatus(publishStatus, '已清空。', '');
+  });
+
+  // ---------- publish ----------
+  $('publish-btn').addEventListener('click', async () => {
+    const btn = $('publish-btn');
+    try {
+      const token = tokenEl.value.trim();
+      const repo = repoEl.value.trim();
+      const branch = branchEl.value.trim() || 'main';
+      const dir = dirEl.value.trim().replace(/^\/+|\/+$/g, '') || 'src/content/blog';
+
+      if (!token) throw new Error('请先填写 GitHub Token（在“仓库与发布设置”里）。');
+      if (!repo || !repo.includes('/')) throw new Error('请填写正确的仓库名，格式为 owner/repo。');
+
+      const { slug, content, title } = buildMarkdown();
+      const path = `${dir}/${slug}.md`;
+      const api = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`;
+
+      btn.disabled = true;
+      setStatus(publishStatus, '正在发布到 GitHub...', '');
+
+      // check if file exists to get sha
+      let sha;
+      const getRes = await fetch(api + `?ref=${encodeURIComponent(branch)}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+        },
+      });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+        if (!confirm(`文件 ${path} 已存在，要覆盖更新吗？`)) {
+          setStatus(publishStatus, '已取消。', '');
+          return;
+        }
+      } else if (getRes.status !== 404) {
+        const err = await getRes.json().catch(() => ({}));
+        throw new Error(err.message || `检查文件失败（HTTP ${getRes.status}）`);
+      }
+
+      const putRes = await fetch(api, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: sha ? `Update post: ${title}` : `Add post: ${title}`,
+          content: toBase64Utf8(content),
+          branch,
+          ...(sha ? { sha } : {}),
+        }),
+      });
+
+      const data = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) {
+        throw new Error(data.message || `发布失败（HTTP ${putRes.status}）`);
+      }
+
+      const htmlUrl = data.content && data.content.html_url ? data.content.html_url : '';
+      setStatus(
+        publishStatus,
+        `发布成功：${path}${htmlUrl ? '（已提交到 GitHub）' : ''}。GitHub Actions 会自动构建部署。`,
+        'ok'
+      );
+      saveDraft();
+    } catch (e) {
+      setStatus(publishStatus, '发布失败：' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .admin-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 22px 22px;
+    margin-bottom: 18px;
+  }
+  .admin-card-title {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+  }
+  .admin-hint {
+    margin: 0 0 14px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+  .admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .admin-field > span {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .admin-field-wide {
+    grid-column: span 2;
+  }
+  .admin-input, .admin-textarea {
+    width: 100%;
+    padding: 0.72em 0.85em;
+    font: inherit;
+    font-size: 0.94rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .admin-input:focus, .admin-textarea:focus {
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .admin-textarea {
+    min-height: 420px;
+    resize: vertical;
+    line-height: 1.75;
+    font-family: "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+  }
+  .admin-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 14px;
+  }
+  .admin-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .admin-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .admin-status {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .admin-status.ok { color: #2f8a5a; }
+  .admin-status.err { color: #d05a5a; }
+  .admin-settings {
+    border: none;
+  }
+  .admin-settings-summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+    user-select: none;
+  }
+  .admin-settings-body {
+    margin-top: 14px;
+  }
+  .admin-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .admin-tabs {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .admin-tab {
+    padding: 0.45em 0.9em;
+    font: inherit;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .admin-tab.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+  }
+  .admin-preview {
+    min-height: 220px;
+    padding: 18px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+    border-color: var(--accent-hover);
+  }
+  .btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  @media (max-width: 720px) {
+    .admin-grid { grid-template-columns: 1fr; }
+    .admin-field-wide { grid-column: span 1; }
+    .admin-card { padding: 18px 16px; }
+    .admin-textarea { min-height: 320px; }
+  }
+</style>

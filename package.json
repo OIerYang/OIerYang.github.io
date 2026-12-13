@@ -14,6 +14,7 @@
     "@fontsource/maple-mono": "^5.3.1",
     "astro": "^5.7.10",
     "katex": "^0.16.22",
+    "marked": "^15.0.12",
     "rehype-katex": "^7.0.1",
     "remark-directive": "^3.0.0",
     "remark-math": "^6.0.0",
