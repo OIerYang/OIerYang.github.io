@@ -12,30 +12,40 @@ const { title, description, date, slug, tags = [], pinned = false } = Astro.prop
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const href = `${base}blog/${slug}/`;
 
-const formatted = date.toLocaleDateString('zh-CN', {
+const dayLabel = date.toLocaleDateString('zh-CN', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 });
+const posted = date.toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).replace(/\//g, '-');
 ---
 
 <article class="post-entry">
-  <div class="post-entry-date">
-    <time datetime={date.toISOString()}>{formatted}</time>
+  <div class="post-entry-day">
+    <a href={href}>
+      <time datetime={date.toISOString()}>{dayLabel}</time>
+    </a>
   </div>
-  <h3 class="post-entry-title">
+  <h2 class="post-entry-title">
     <a href={href}>{title}</a>
-  </h3>
-  {description && <p class="post-entry-desc">{description}</p>}
-  <div class="post-entry-footer">
-    <div class="post-entry-meta">
-      {pinned && <span class="post-entry-badge">置顶</span>}
-      {tags.length > 0 && (
-        <span class="post-entry-tags">
-          {tags.map((tag) => <span class="post-entry-tag">{tag}</span>)}
-        </span>
-      )}
-    </div>
-    <a class="post-entry-more" href={href}>阅读全文 »</a>
+  </h2>
+  <div class="post-entry-body">
+    <p class="post-entry-desc">
+      <span class="post-entry-desc-label">摘要：</span>{description}
+      <a class="post-entry-more" href={href}>阅读全文 »</a>
+    </p>
+  </div>
+  <div class="post-entry-meta">
+    <span class="post-entry-posted">posted @ {posted} OIerYang</span>
+    {tags.length > 0 && (
+      <span class="post-entry-tags">
+        {tags.map((tag) => <span class="post-entry-tag">{tag}</span>)}
+      </span>
+    )}
+    {pinned && <span class="post-entry-badge">置顶</span>}
   </div>
 </article>

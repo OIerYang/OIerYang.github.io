@@ -451,18 +451,18 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
    =========================== */
 .home-banner {
   margin-top: 28px;
-  padding: 34px 32px;
-  background: var(--bg-elevated);
+  padding: 46px 28px 38px;
+  background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border-radius: 10px;
+  text-align: center;
 }
 
 .home-banner-title {
-  margin: 0 0 0.25em;
-  font-size: 2rem;
-  line-height: 1.25;
-  letter-spacing: 0;
+  margin: 0 0 0.3em;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
 .home-banner-subtitle {
@@ -494,9 +494,9 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 6px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--accent);
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .section-head h2 {
@@ -522,35 +522,41 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .post-entry {
-  padding: 22px 24px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  padding: 26px 0;
+  border-bottom: 1px solid var(--border-light);
 }
 
-.post-entry:hover {
-  border-color: var(--accent-line);
+.post-entry:first-child {
+  padding-top: 18px;
 }
 
-.post-entry-date {
-  margin-bottom: 8px;
-  font-size: 0.82rem;
-  color: var(--text-faint);
-  font-family: "Maple Mono", ui-monospace, monospace;
+.post-entry:last-child {
+  border-bottom: none;
+}
+
+.post-entry-day {
+  margin-bottom: 10px;
+}
+
+.post-entry-day a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.post-entry-day a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .post-entry-title {
-  margin: 0 0 0.45em;
-  font-size: 1.3rem;
-  line-height: 1.45;
+  margin: 0 0 0.7em;
+  font-size: 1.45rem;
+  line-height: 1.4;
   font-weight: 700;
 }
 
@@ -565,47 +571,57 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
   text-underline-offset: 3px;
 }
 
+.post-entry-body {
+  margin: 0 0 1em;
+}
+
 .post-entry-desc {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.94rem;
-  line-height: 1.8;
+  font-size: 0.95rem;
+  line-height: 1.9;
 }
 
-.post-entry-footer {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border-light);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+.post-entry-desc-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.post-entry-more {
+  margin-left: 0.35em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.post-entry-more:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
 }
 
 .post-entry-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  font-size: 0.83rem;
+  gap: 8px 16px;
+  font-size: 0.84rem;
+  color: var(--text-faint);
+  font-family: "Maple Mono", ui-monospace, monospace;
+}
+
+.post-entry-posted {
   color: var(--text-faint);
 }
 
 .post-entry-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.12em 0.6em;
-  font-size: 0.76rem;
+  padding: 0.1em 0.55em;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
-}
-
-.meta-sep {
-  color: var(--border);
 }
 
 .post-entry-tags {
@@ -618,25 +634,12 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
 .post-entry-tag {
   color: var(--text-muted);
   font-size: 0.82rem;
-  font-family: "Maple Mono", ui-monospace, monospace;
 }
 
 .post-entry-tag::before {
   content: "#";
   color: var(--accent);
   margin-right: 1px;
-}
-
-.post-entry-more {
-  font-size: 0.86rem;
-  color: var(--accent);
-  white-space: nowrap;
-  margin-left: auto;
-}
-
-.post-entry-more:hover {
-  color: var(--accent-hover);
-  text-decoration: underline;
 }
 
 /* ===========================
@@ -646,26 +649,26 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
   min-width: 0;
   position: sticky;
   top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .sidebar-card {
-  padding: 18px 20px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sidebar-card:first-child {
+  padding-top: 4px;
+}
+
+.sidebar-card:last-child {
+  border-bottom: none;
 }
 
 .sidebar-title {
   margin: 0 0 12px;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--text);
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-light);
 }
 
 .profile-card {
@@ -766,6 +769,15 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
 
 .sidebar-list a:hover {
   color: var(--accent);
+}
+
+.sidebar-archive-item {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.sidebar-archive-item .count {
+  color: var(--text-faint);
 }
 
 /* ===========================

@@ -15,6 +15,14 @@ for (const post of posts) {
   }
 }
 const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+
+const archiveCounts = new Map<string, number>();
+for (const post of posts) {
+  const d = post.data.date;
+  const key = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+  archiveCounts.set(key, (archiveCounts.get(key) || 0) + 1);
+}
+const archives = [...archiveCounts.entries()];
 ---
 
 <BaseLayout title="OIerYang's Blog" description="OIerYang 的个人博客，记录算法学习、题解与思考。">
@@ -78,6 +86,17 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeC
                 <li>
                   <span class="sidebar-tag">#{tag}<span class="count">({count})</span></span>
                 </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {archives.length > 0 && (
+          <div class="sidebar-card">
+            <h2 class="sidebar-title">随笔档案</h2>
+            <ul class="sidebar-list">
+              {archives.map(([label, count]) => (
+                <li><span class="sidebar-archive-item">{label} <span class="count">({count})</span></span></li>
               ))}
             </ul>
           </div>
