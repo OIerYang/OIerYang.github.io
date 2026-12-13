@@ -38,6 +38,8 @@
   --ad-caution-bg: #fcf6f0;
   --ad-danger: #d05a5a;
   --ad-danger-bg: #fbf3f3;
+  --ad-error: #d05a5a;
+  --ad-error-bg: #fbf3f3;
   --ad-success: #3a9a6a;
   --ad-success-bg: #f1f8f4;
   --ad-important: #7a6ac0;
@@ -81,6 +83,8 @@ html[data-theme="dark"] {
   --ad-caution-bg: #2a231c;
   --ad-danger: #e88a8a;
   --ad-danger-bg: #2a1f1f;
+  --ad-error: #e88a8a;
+  --ad-error-bg: #2a1f1f;
   --ad-success: #7ad0a0;
   --ad-success-bg: #1a2a22;
   --ad-important: #b0a0e8;
@@ -210,6 +214,13 @@ code, pre, kbd, samp {
     "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
   font-variant-ligatures: normal;
+  tab-size: 4;
+  -moz-tab-size: 4;
+}
+
+textarea {
+  tab-size: 4;
+  -moz-tab-size: 4;
 }
 
 code { font-size: 0.9em; }
@@ -963,8 +974,8 @@ details.collapse-block > summary.collapse-summary::before {
   display: inline-block;
   width: 0.52em;
   height: 0.52em;
-  border-right: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
   transform: rotate(-45deg);
   transition: transform 0.2s ease;
   flex-shrink: 0;
@@ -1020,26 +1031,69 @@ details.collapse-block > pre {
   color: var(--ad-note);
 }
 
-.admonition-note    { border-left-color: var(--ad-note);    background: var(--ad-note-bg); }
-.admonition-note .admonition-title    { color: var(--ad-note); }
-.admonition-info    { border-left-color: var(--ad-info);    background: var(--ad-info-bg); }
-.admonition-info .admonition-title    { color: var(--ad-info); }
-.admonition-tip     { border-left-color: var(--ad-tip);     background: var(--ad-tip-bg); }
-.admonition-tip .admonition-title     { color: var(--ad-tip); }
-.admonition-success { border-left-color: var(--ad-success); background: var(--ad-success-bg); }
-.admonition-success .admonition-title { color: var(--ad-success); }
-.admonition-warning { border-left-color: var(--ad-warning); background: var(--ad-warning-bg); }
-.admonition-warning .admonition-title { color: var(--ad-warning); }
-.admonition-caution { border-left-color: var(--ad-caution); background: var(--ad-caution-bg); }
-.admonition-caution .admonition-title { color: var(--ad-caution); }
-.admonition-danger  { border-left-color: var(--ad-danger);  background: var(--ad-danger-bg); }
-.admonition-danger .admonition-title  { color: var(--ad-danger); }
-.admonition-important { border-left-color: var(--ad-important); background: var(--ad-important-bg); }
-.admonition-important .admonition-title { color: var(--ad-important); }
-.admonition-question { border-left-color: var(--ad-question); background: var(--ad-question-bg); }
-.admonition-question .admonition-title { color: var(--ad-question); }
-.admonition-example { border-left-color: var(--ad-example); background: var(--ad-example-bg); }
-.admonition-example .admonition-title { color: var(--ad-example); }
+.admonition-note, details.admonition-note.collapse-block    { border-left-color: var(--ad-note);    background: var(--ad-note-bg); }
+.admonition-note .admonition-title,
+details.admonition-note > summary.admonition-title,
+details.admonition-note > summary.admonition-title:hover    { color: var(--ad-note); }
+.admonition-info, details.admonition-info.collapse-block    { border-left-color: var(--ad-info);    background: var(--ad-info-bg); }
+.admonition-info .admonition-title,
+details.admonition-info > summary.admonition-title,
+details.admonition-info > summary.admonition-title:hover    { color: var(--ad-info); }
+.admonition-tip, details.admonition-tip.collapse-block     { border-left-color: var(--ad-tip);     background: var(--ad-tip-bg); }
+.admonition-tip .admonition-title,
+details.admonition-tip > summary.admonition-title,
+details.admonition-tip > summary.admonition-title:hover     { color: var(--ad-tip); }
+.admonition-success, details.admonition-success.collapse-block { border-left-color: var(--ad-success); background: var(--ad-success-bg); }
+.admonition-success .admonition-title,
+details.admonition-success > summary.admonition-title,
+details.admonition-success > summary.admonition-title:hover { color: var(--ad-success); }
+.admonition-warning, details.admonition-warning.collapse-block { border-left-color: var(--ad-warning); background: var(--ad-warning-bg); }
+.admonition-warning .admonition-title,
+details.admonition-warning > summary.admonition-title,
+details.admonition-warning > summary.admonition-title:hover { color: var(--ad-warning); }
+.admonition-caution, details.admonition-caution.collapse-block { border-left-color: var(--ad-caution); background: var(--ad-caution-bg); }
+.admonition-caution .admonition-title,
+details.admonition-caution > summary.admonition-title,
+details.admonition-caution > summary.admonition-title:hover { color: var(--ad-caution); }
+.admonition-danger, details.admonition-danger.collapse-block  { border-left-color: var(--ad-danger);  background: var(--ad-danger-bg); }
+.admonition-danger .admonition-title,
+details.admonition-danger > summary.admonition-title,
+details.admonition-danger > summary.admonition-title:hover  { color: var(--ad-danger); }
+.admonition-error, details.admonition-error.collapse-block   { border-left-color: var(--ad-error);   background: var(--ad-error-bg); }
+.admonition-error .admonition-title,
+details.admonition-error > summary.admonition-title,
+details.admonition-error > summary.admonition-title:hover   { color: var(--ad-error); }
+.admonition-important, details.admonition-important.collapse-block { border-left-color: var(--ad-important); background: var(--ad-important-bg); }
+.admonition-important .admonition-title,
+details.admonition-important > summary.admonition-title,
+details.admonition-important > summary.admonition-title:hover { color: var(--ad-important); }
+.admonition-question, details.admonition-question.collapse-block { border-left-color: var(--ad-question); background: var(--ad-question-bg); }
+.admonition-question .admonition-title,
+details.admonition-question > summary.admonition-title,
+details.admonition-question > summary.admonition-title:hover { color: var(--ad-question); }
+.admonition-example, details.admonition-example.collapse-block { border-left-color: var(--ad-example); background: var(--ad-example-bg); }
+.admonition-example .admonition-title,
+details.admonition-example > summary.admonition-title,
+details.admonition-example > summary.admonition-title:hover { color: var(--ad-example); }
+
+/* Luogu-style: admonitions are collapsible colored blocks */
+details.admonition.collapse-block {
+  padding: 0;
+}
+
+details.admonition > summary.collapse-summary {
+  background: transparent;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+details.admonition > summary.collapse-summary:hover {
+  background: rgba(128, 128, 128, 0.06);
+}
+
+details.admonition[open] > summary.collapse-summary {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
 
 /* ===========================
    Page header / about / misc

@@ -177,6 +177,31 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   const draftEl = $('post-draft');
   const bodyEl = $('post-body');
 
+  // Tab key inserts a tab (indent) instead of moving focus.
+  bodyEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    const start = bodyEl.selectionStart;
+    const end = bodyEl.selectionEnd;
+    const value = bodyEl.value;
+    if (e.shiftKey) {
+      // Outdent: remove one leading tab or up to 4 spaces from current line.
+      const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+      const line = value.slice(lineStart, end);
+      if (line.startsWith('\t')) {
+        bodyEl.value = value.slice(0, lineStart) + value.slice(lineStart + 1);
+        bodyEl.selectionStart = bodyEl.selectionEnd = Math.max(lineStart, start - 1);
+      } else if (line.startsWith('    ')) {
+        bodyEl.value = value.slice(0, lineStart) + value.slice(lineStart + 4);
+        bodyEl.selectionStart = bodyEl.selectionEnd = Math.max(lineStart, start - 4);
+      }
+    } else {
+      bodyEl.value = value.slice(0, start) + '\t' + value.slice(end);
+      bodyEl.selectionStart = bodyEl.selectionEnd = start + 1;
+    }
+    bodyEl.dispatchEvent(new Event('input'));
+  });
+
   const publishStatus = $('publish-status');
 
   // ---------- defaults ----------
