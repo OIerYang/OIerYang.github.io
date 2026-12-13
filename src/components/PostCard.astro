@@ -14,31 +14,28 @@ const href = `${base}blog/${slug}/`;
 
 const formatted = date.toLocaleDateString('zh-CN', {
   year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
+  month: 'long',
+  day: 'numeric',
 });
 ---
 
 <article class="post-entry">
+  <div class="post-entry-date">
+    <time datetime={date.toISOString()}>{formatted}</time>
+  </div>
   <h3 class="post-entry-title">
     <a href={href}>{title}</a>
   </h3>
   {description && <p class="post-entry-desc">{description}</p>}
-  <div class="post-entry-meta">
-    <time datetime={date.toISOString()}>{formatted}</time>
-    {pinned && (
-      <>
-        <span class="meta-sep">/</span>
-        <span>置顶</span>
-      </>
-    )}
-    {tags.length > 0 && (
-      <>
-        <span class="meta-sep">/</span>
+  <div class="post-entry-footer">
+    <div class="post-entry-meta">
+      {pinned && <span class="post-entry-badge">置顶</span>}
+      {tags.length > 0 && (
         <span class="post-entry-tags">
           {tags.map((tag) => <span class="post-entry-tag">{tag}</span>)}
         </span>
-      </>
-    )}
+      )}
+    </div>
+    <a class="post-entry-more" href={href}>阅读全文 »</a>
   </div>
 </article>
